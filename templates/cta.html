@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="{{lang}}"><head><meta charset="utf-8">{{head}}
+<style>
+  .photo { position: absolute; inset: 0; height: 1350px; }
+  .shade { position: absolute; inset: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--primary-deep) 0%, transparent) 30%, color-mix(in srgb, var(--primary-deep) 75%, transparent) 58%, color-mix(in srgb, var(--primary-deep) 96%, transparent) 100%); }
+  .copy { position: absolute; left: 64px; right: 64px; bottom: 170px; color: var(--on-primary); }
+  .copy .headline { font-size: 80px; max-height: 290px; }
+  .copy .subline { margin-top: 24px; font-size: 36px; max-height: 94px; color: var(--muted); }
+  .pill { margin-top: 36px; display: inline-block; max-width: 100%; background: var(--on-primary); color: var(--primary); border-radius: 999px;
+    padding: 22px 40px; font-weight: 700; font-size: 32px; white-space: nowrap; overflow: hidden; }
+  .footer .cta { display: none; }
+</style></head>
+<body>
+  <img class="photo" src="{{image}}" alt="">
+  <div class="shade"></div>
+  <div class="copy">
+    <h1 class="headline" data-fit="headline">{{headline}}</h1>
+    <p class="subline" data-fit="subline">{{subline}}</p>
+    <div class="pill" data-fit="cta">{{cta}}</div>
+  </div>
+  {{footer}}
+</body></html>

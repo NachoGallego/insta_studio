@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="{{lang}}"><head><meta charset="utf-8">{{head}}
+<style>
+  .photo { height: 470px; }
+  .panel { padding: 48px 64px 0; }
+  .panel .headline { font-size: 58px; max-height: 140px; color: var(--primary); }
+  ol { list-style: none; counter-reset: n; margin-top: 32px; height: 520px; overflow: hidden; display: flex; flex-direction: column; gap: 22px; }
+  li { flex: none; counter-increment: n; display: flex; align-items: center; gap: 26px; font-size: 36px; font-weight: 600; line-height: 1.2; min-height: 78px; }
+  li::before { content: counter(n); flex: none; width: 78px; height: 78px; border-radius: 50%; background: var(--accent-soft); color: var(--accent);
+    font-family: var(--font-heading), sans-serif; font-weight: 700; font-size: 36px; display: flex; align-items: center; justify-content: center; }
+</style></head>
+<body>
+  <img class="photo" src="{{image}}" alt="">
+  <div class="panel">
+    <h1 class="headline" data-fit="headline">{{headline}}</h1>
+    <ol data-fit="items">{{items}}</ol>
+  </div>
+  {{footer}}
+</body></html>

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="{{lang}}"><head><meta charset="utf-8">{{head}}
+<style>
+  .photo { height: 760px; }
+  .panel { position: absolute; top: 760px; left: 0; right: 0; bottom: 0; background: var(--primary); color: var(--on-primary); padding: 0 64px 120px;
+    display: flex; flex-direction: column; justify-content: center; }
+  .panel > * { flex: none; }
+  .panel .headline { font-size: 66px; max-height: 240px; }
+  .panel .subline { margin-top: 24px; font-size: 34px; max-height: 90px; color: var(--muted); }
+  .footer { border-top: 2px solid rgba(255,255,255,0.12); }
+</style></head>
+<body>
+  <img class="photo" src="{{image}}" alt="">
+  <div class="panel">
+    <h1 class="headline" data-fit="headline">{{headline}}</h1>
+    <p class="subline" data-fit="subline">{{subline}}</p>
+  </div>
+  {{footer}}
+</body></html>
