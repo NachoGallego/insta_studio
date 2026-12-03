@@ -29,7 +29,7 @@ website, `language`, `locale`, audiences (ids, weekly `count`, `goal`, default `
 subline 90, item 40, items 3–5, hashtags 8–15) and `imageStyle`.
 
 ```bash
-DIR=brands/<id>/out/$(node -e 'const d=new Date();d.setDate(d.getDate()+((8-d.getDay())%7||7));console.log(d.toLocaleDateString('sv'))')
+DIR=brands/<id>/out/$(node -e 'const d=new Date();d.setDate(d.getDate()+((8-d.getDay())%7||7));console.log(d.toLocaleDateString("sv"))')
 mkdir -p "$DIR" && echo "$DIR"
 ```
 
