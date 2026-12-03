@@ -22,7 +22,8 @@ SRC = `~/Desktop/mitul/marketing/instagram` (local, private) (read-only; never m
 - Default limits: `{ headline: 60, subline: 90, item: 40, itemsMin: 3, itemsMax: 5, tagsMin: 8, tagsMax: 15 }`.
 - Fonts: heading weights 600/700, body 400/600/700, from `@fontsource/<slug>` where slug = font name lower-cased, spaces → `-`.
 - Every CLI: first arg brand id; unknown brand → `unknown brand "<id>" (brands/: a, b)`, exit 1.
-- `.gitignore`: `node_modules/`, `.env`, `brands/*/out/`.
+- `.gitignore`: `node_modules/`, `.env`, `.env.*` (except `.env.example`), `brands/*/out/`.
+- **No owner credentials in git, ever**: implementers and reviewers never read `.env`, never use real keys (tests use fake fetch), never write a token, account id or chat id into any tracked file. `.env.example` has empty values only.
 
 ## Review Focus
 
@@ -30,13 +31,13 @@ SRC = `~/Desktop/mitul/marketing/instagram` (local, private) (read-only; never m
 - `forbidden` entry with an invalid regex → `validateBrand` error naming the entry, not a crash at render time (Task 2).
 - Audience counts sum to 0 or an audience id duplicated → brand error (Task 2).
 - Font package not installed → `check` names the package and the npm command; compositor error says which font (Tasks 4, 6).
-- Two brands: `history.mjs a add` never writes `brands/b/history.json`; Telegram uses brand's `telegramChatId` over `.env` default (Tasks 1, 5).
+- Two brands: `history.mjs a add` never writes `brands/b/history.json`; Telegram uses `TELEGRAM_CHAT_ID_<ID>` over `TELEGRAM_CHAT_ID` (Tasks 1, 5).
 
 ---
 
 ### Task 1: Scaffold + port generic modules
 
-**Files:** Create `package.json` (name `insta-studio`, private, type module, engines node ≥22, scripts `test: node --test`; deps as SRC minus `firebase-admin`), `.gitignore`, `.env.example` (4 keys with comments), `lib/env.mjs`, `lib/flux.mjs`, `lib/history.mjs`, `lib/telegram.mjs`, `test/{env,flux,history,telegram}.test.mjs`.
+**Files:** Create `test/secrets.test.mjs` (runs `git ls-files`: fails if `.env` or any `.env.*` other than `.env.example` is tracked, or a tracked file matches `/\d{8,10}:[A-Za-z0-9_-]{35}/` (Telegram token) or `/CLOUDFLARE_API_TOKEN=\S+/`, `/TELEGRAM_CHAT_ID[A-Z0-9_]*=\S+/` outside `.env.example` lines with empty values), `package.json` (name `insta-studio`, private, type module, engines node ≥22, scripts `test: node --test`; deps as SRC minus `firebase-admin`), `.gitignore`, `.env.example` (4 keys with comments), `lib/env.mjs`, `lib/flux.mjs`, `lib/history.mjs`, `lib/telegram.mjs`, `test/{env,flux,history,telegram}.test.mjs`.
 
 **Interfaces — Produces:**
 - `loadEnv(keys: string[], path = <repo>/.env)` — as SRC (default path changes to repo root `.env`).
@@ -55,7 +56,7 @@ SRC = `~/Desktop/mitul/marketing/instagram` (local, private) (read-only; never m
 - `validateBrand(obj) => string[]` (errors, each starting with the field path, e.g. `colors.primary: …`).
 - `loadBrand(id, {root = <repo>}) => Brand` — throws on bad id, unknown brand (lists existing), or `brand.json is invalid:\n  …`. Returned Brand adds: `dir`, `limits` (defaults merged), `batchSize` (sum of counts), `forbiddenRes: [{re: RegExp, reason}]`, `fontSlugs: {heading, body}`.
 - `listBrands({root}) => string[]`.
-- Required fields: `id` (= folder name), `name`, `language`, `locale`, `wordmark`, `colors.{primary,primaryDeep,background,muted,accent,accentSoft,onPrimary}` (`#rrggbb`), `fonts.{heading,body}`, `audiences[]` (`id` unique `[a-z0-9-]+`, `count` integer ≥ 1, `goal`, `cta`, optional `requiresSupply`), `imageStyle`. Optional: `website`, `logo` (file must exist in brand dir), `categories` (non-empty unique strings), `forbidden[]` (`pattern` compiles with `flags`, `reason`), `limits` (positive integers), `telegramChatId` (string/number).
+- Required fields: `id` (= folder name), `name`, `language`, `locale`, `wordmark`, `colors.{primary,primaryDeep,background,muted,accent,accentSoft,onPrimary}` (`#rrggbb`), `fonts.{heading,body}`, `audiences[]` (`id` unique `[a-z0-9-]+`, `count` integer ≥ 1, `goal`, `cta`, optional `requiresSupply`), `imageStyle`. Optional: `website`, `logo` (file must exist in brand dir), `categories` (non-empty unique strings), `forbidden[]` (`pattern` compiles with `flags`, `reason`), `limits` (positive integers). `telegramChatId` present → error `telegramChatId: chat ids belong in .env (TELEGRAM_CHAT_ID_<ID>)`.
 
 - [ ] Tests: fixture loads with `batchSize === 5` and default limits; each Review Focus brand case (bad id `../x`, invalid regex names `forbidden[0]`, duplicate audience id, zero count); bad hex colour names `colors.primary`; missing logo file; `id` ≠ folder; unknown brand lists `acme`. Run → FAIL.
 - [ ] Implement. `npm test` → PASS. Commit `feat: brand config loading and validation`.
@@ -92,7 +93,7 @@ Rules = SRC `validatePost`/`validateBatch` with: audiences/mix from `brand.audie
 - `renderBatch(dir, {brand, generate, compositor, stats})` — SRC behaviour (stale removal, cache, per-post failure); `NN.txt` = caption + blank line + hashtags.
 - `node render.mjs <brand> <dir>` — stats = `<dir>/stats.json` if present else null; keys `CLOUDFLARE_*`.
 - `node history.mjs <brand> add <dir> | recent [yyyy-MM-dd]` — file `brands/<id>/history.json`.
-- `node telegram.mjs <brand> <dir> | chat-id` — chat = `brand.telegramChatId ?? env.TELEGRAM_CHAT_ID`; `TELEGRAM_CHAT_ID` required only when brand has none.
+- `node telegram.mjs <brand> <dir> | chat-id` — chat = `chatIdFor(brand, env)` = `env.TELEGRAM_CHAT_ID_<ID> ?? env.TELEGRAM_CHAT_ID`; error names both keys when neither is set.
 
 - [ ] Port SRC render tests with Acme; CLI tests spawn `node` with a temp root (`INSTA_ROOT` env var overrides repo root for brands/ and .env — add this to `loadBrand`/`loadEnv` defaults): unknown brand message + exit 1; history add writes only that brand's file (two-brand fixture); telegram chat id precedence via `chatIdFor(brand, env)` unit test. Run → FAIL.
 - [ ] Implement. `npm test` → PASS. Commit `feat: render, history and telegram CLIs`.

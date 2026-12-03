@@ -39,7 +39,9 @@ Users: only the owner (and people they work with) for now. Not published, no sup
   pipeline for Mitul (owner: "leave this one here"). insta-studio does **not** ship a `brands/mitul/`;
   Mitul appears below only as the source of example values. Moving Mitul over later is a separate
   decision (it would need its history, stats and category list migrated).
-- Secrets (API tokens) committed or printed. Chat ids aren't secrets (see Keys).
+- Any of the owner's credentials or account identifiers committed or printed: API tokens,
+  Cloudflare account id, Telegram chat ids. They live only in `.env` (gitignored). A test fails if
+  `.env` is tracked or a tracked file contains a token-shaped string.
 - Losing guardrails: a brand's forbidden claims and limits must be enforced by code
   (`render` refuses), not only by the prompt.
 - A brand's content leaking into another's (history, outputs, Telegram chat).
@@ -118,8 +120,7 @@ Example (a fictional brand):
   "categories": ["Pan", "Bollería", "Tartas", "Catering"],
   "forbidden": [ { "pattern": "sin\\s*gluten", "flags": "i", "reason": "we can't guarantee gluten-free" } ],
   "limits": { "headline": 60, "subline": 90, "item": 40, "itemsMin": 3, "itemsMax": 5, "tagsMin": 8, "tagsMax": 15 },
-  "imageStyle": "photographic, warm bakery interior or street in Valencia, natural light, realistic diverse people",
-  "telegramChatId": null
+  "imageStyle": "photographic, warm bakery interior or street in Valencia, natural light, realistic diverse people"
 }
 ```
 
@@ -134,8 +135,8 @@ Example (a fictional brand):
 - `forbidden`: regexes checked on headline, subline, items, cta, caption, hashtags; error names the
   field and the `reason`. Mitul's free-forever regex moves here.
 - `limits` optional; defaults are Mitul's values.
-- `telegramChatId` overrides `.env` `TELEGRAM_CHAT_ID` for that brand (chat ids aren't secret, the
-  bot token is; committing a chat id is acceptable).
+- A brand's own Telegram chat, if any, is `.env` key `TELEGRAM_CHAT_ID_<ID>` (id upper-cased, `-` →
+  `_`), overriding the default `TELEGRAM_CHAT_ID`. No chat id is ever stored in `brand.json`.
 - `lib/brand.mjs` validates brand.json on every CLI run with errors that name the field.
 
 ### `brief.md`
@@ -176,7 +177,7 @@ uses the brand's font names. Template HTML `lang` comes from `language`.
      token with Workers AI permission);
    - `TELEGRAM_BOT_TOKEN` (BotFather `/newbot`);
    - `TELEGRAM_CHAT_ID` (message the bot, `node telegram.mjs chat-id`), or the brand's own
-     `telegramChatId` in `brand.json`.
+     `TELEGRAM_CHAT_ID_<ID>`.
 5. `node check.mjs <id>` must pass: brand.json valid, fonts installed, all four keys present, and
    each verified live — Cloudflare token verify endpoint, Telegram `getMe`, and a short
    "insta-studio connected: <brand>" message sent to the brand's chat (proves the chat id and that
@@ -204,7 +205,7 @@ Brands may share the default chat. Every caption header therefore includes the b
 
 `.env` at repo root (gitignored); `loadEnv(keys)` as in Mitul. All four keys are required for a
 working brand; `/insta` runs `check.mjs` first and stops with the setup pointer if it fails. Telegram token is shared across
-brands (one bot); chat per brand via `telegramChatId` or the default.
+brands (one bot); chat per brand via `TELEGRAM_CHAT_ID_<ID>` or the default.
 
 ### Tests
 
@@ -216,6 +217,7 @@ fields, bad colours, audience counts, bad regex), forbidden-rule tests, per-bran
 
 - Mitul is not migrated (see Anti-goals); test fixtures use a fictional brand.
 - Shared Telegram chat allowed; brand name added to the caption header.
+- Owner: no credentials or account ids from their side are ever committed (chat ids included).
 - Audience CTA is a default, not enforced; per-post `cta` kept.
 
 ## Left to the builder
