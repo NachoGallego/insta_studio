@@ -25,7 +25,7 @@ function makeRoot(env = 'CLOUDFLARE_ACCOUNT_ID=x\nCLOUDFLARE_API_TOKEN=x\nTELEGR
 const run = (cli, args, root) =>
   spawnSync('node', [join(REPO, cli), ...args], { env: { PATH: process.env.PATH, INSTA_ROOT: root }, encoding: 'utf8' });
 
-for (const cli of ['render.mjs', 'history.mjs', 'telegram.mjs']) {
+for (const cli of ['render.mjs', 'history.mjs', 'telegram.mjs', 'sample.mjs']) {
   test(`${cli}: unknown brand names the available ones and exits 1`, () => {
     const r = run(cli, ['nope', 'add', '/tmp/x'], makeRoot());
     assert.equal(r.status, 1);
