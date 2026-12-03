@@ -96,3 +96,13 @@ test('categories and limits validation', () => {
   assert.ok(errs.some((e) => e.startsWith('categories')));
   assert.ok(errs.some((e) => e.startsWith('limits.headline')));
 });
+
+test('font names that could inject markup are rejected', () => {
+  const o = good(); o.fonts.heading = 'X"><script>';
+  assert.ok(validateBrand(o).includes('fonts.heading: letters, digits and spaces only'));
+});
+
+test('unknown colour key is rejected', () => {
+  const o = good(); o.colors.evil = '#ffffff';
+  assert.ok(validateBrand(o).includes('colors.evil: unknown colour key'));
+});

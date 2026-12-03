@@ -29,7 +29,7 @@ website, `language`, `locale`, audiences (ids, weekly `count`, `goal`, default `
 subline 90, item 40, items 3–5, hashtags 8–15) and `imageStyle`.
 
 ```bash
-DIR=brands/<id>/out/$(node -e 'const d=new Date();d.setDate(d.getDate()+((8-d.getDay())%7||7));console.log(d.toISOString().slice(0,10))')
+DIR=brands/<id>/out/$(node -e 'const d=new Date();d.setDate(d.getDate()+((8-d.getDay())%7||7));console.log(d.toLocaleDateString('sv'))')
 mkdir -p "$DIR" && echo "$DIR"
 ```
 
@@ -137,7 +137,9 @@ faces, or doesn't match the topic, at most twice per post. Then give the owner:
 ```bash
 node telegram.mjs <id> $DIR
 node history.mjs <id> add $DIR
-git add brands/<id>/history.json && git commit -m "insta: <id> batch <DIR date>"
+git add brands/<id>/history.json
+node --test test/secrets.test.mjs   # if it fails: git reset, tell the owner which pattern failed, stop (no commit)
+git commit -m "insta: <id> batch <DIR date>"
 ```
 
 `telegram.mjs` sends each kept PNG (as a file, with its caption headed

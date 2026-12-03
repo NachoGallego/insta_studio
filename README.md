@@ -37,7 +37,7 @@ tells you what's wrong, by field name.
 | `wordmark` | yes | Text shown in the post footer |
 | `logo` | no | File name of a logo inside `brands/<id>/` (svg/png), shown before the wordmark; `null` for none |
 | `colors` | yes | Object with 7 `#rrggbb` colours: `primary`, `primaryDeep`, `background`, `muted`, `accent`, `accentSoft`, `onPrimary` |
-| `fonts` | yes | `{ "heading": "<font>", "body": "<font>" }`; each needs `npm i @fontsource/<slug>` (slug = lower-case, spaces → `-`). Sora and Inter are preinstalled |
+| `fonts` | yes | `{ "heading": "<font>", "body": "<font>" }`; letters, digits and spaces only; each needs `npm i @fontsource/<slug>` (slug = lower-case, spaces → `-`) and must ship weights 600/700 (heading) or 400/600/700 (body). Sora and Inter are preinstalled |
 | `audiences` | yes | Non-empty array of `{ id, count, goal, cta, requiresSupply? }`: `id` `[a-z0-9-]+`, unique; `count` posts per week (integer ≥ 1; batch size = sum); `goal` what the brand wants from them; `cta` default call to action; `requiresSupply` (boolean, optional) never send this audience to a category with 0 supply in stats |
 | `categories` | no | Non-empty array of unique strings; when present, a post's `category` must be one of them |
 | `forbidden` | no | Array of `{ pattern, flags?, reason }`: a JavaScript regex (and flags, e.g. `"i"`) checked on headline, subline, items, cta, caption and hashtags; `render.mjs` refuses a match and prints the `reason` |

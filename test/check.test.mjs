@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,6 +19,7 @@ function makeRoot({ fonts = true } = {}) {
     for (const [, slug, w] of fontFaces(loadBrand('acme', { root }))) {
       const d = join(root, 'node_modules/@fontsource', slug);
       mkdirSync(d, { recursive: true });
+      writeFileSync(join(d, 'package.json'), '{}');
       writeFileSync(join(d, `${w}.css`), '');
     }
   }
@@ -79,6 +80,19 @@ test('missing font files point at npm i', async () => {
   const p = await checkBrand('acme', { root: makeRoot({ fonts: false }), env: ENV, fetch: fakeFetch() });
   assert.ok(p.some((x) => /npm i @fontsource\/sora/.test(x)));
   assert.ok(p.some((x) => /npm i @fontsource\/inter/.test(x)));
+});
+
+test('uninstalled font names the package', async () => {
+  const p = await checkBrand('acme', { root: makeRoot({ fonts: false }), env: ENV, fetch: fakeFetch() });
+  assert.ok(p.includes('font "Sora" is not installed (run: npm i @fontsource/sora)'));
+  assert.ok(p.includes('font "Inter" is not installed (run: npm i @fontsource/inter)'));
+});
+
+test('installed font lacking a weight is reported with the requirement', async () => {
+  const root = makeRoot();
+  rmSync(join(root, 'node_modules/@fontsource/sora/600.css'));
+  const p = await checkBrand('acme', { root, env: ENV, fetch: fakeFetch() });
+  assert.ok(p.includes('font "Sora" has no 600 weight; pick a font with weights 600, 700 (heading 600/700, body 400/600/700)'));
 });
 
 test('invalid brand is reported, not thrown', async () => {

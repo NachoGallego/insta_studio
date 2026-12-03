@@ -75,3 +75,10 @@ test('logo set -> <img> pointing at the brand logo; wordmark is escaped', () => 
   assert.match(footer, /<img src="file:[^"]*brands\/acme\/logo\.png" alt="">/);
   assert.ok(footer.includes('<span>A&amp;B &lt;Co&gt;</span>'));
 });
+
+test('only known colour keys and an escaped font href are emitted', () => {
+  const b = { ...brand, colors: { ...brand.colors, 'x}</style><script>': '#fff' }, fonts: { ...brand.fonts, heading: 'A"B' }, fontSlugs: { ...brand.fontSlugs, heading: 'a"b' } };
+  const html = buildHtml(base, { ...opts, brand: b });
+  assert.ok(!html.includes('<script>'));
+  assert.ok(!html.includes('a"b'));
+});

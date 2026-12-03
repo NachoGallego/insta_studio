@@ -52,7 +52,8 @@ Cover, a few questions at a time (confirm or correct your proposals; skip what s
 6. Picture style: one sentence for the image generator, in English (setting, people, light, mood),
    e.g. "photographic, warm bakery interior in Valencia, natural light, realistic diverse people".
 7. Look: confirm colours (7 hex values, see below) and fonts. Defaults are `Sora` (heading) and
-   `Inter` (body), already installed. Any Google Font with an `@fontsource` package works.
+   `Inter` (body), already installed. A font must have an `@fontsource` package that ships
+   the weights 600/700 (heading) or 400/600/700 (body); `check.mjs` fails otherwise, so pick another font.
 8. Stats source: none / a static `brands/<id>/stats.json` the owner maintains / a script
    `brands/<id>/stats.mjs <dir>` that writes `<dir>/stats.json`. Shape:
    `{ "demand": [{ "category", "count" }], "supply": [{ "category", "count" }] }`. A script owns its
@@ -122,13 +123,15 @@ these headings:
 
 If the owner picked fonts other than Sora/Inter, install each one now:
 `npm i @fontsource/<slug>` where slug = the font name lower-cased with spaces → `-`
-(e.g. "Playfair Display" → `npm i @fontsource/playfair-display`).
+(e.g. "Playfair Display" → `npm i @fontsource/playfair-display`). Font names use letters, digits
+and spaces only, and the font needs heading weights 600/700 and body weights 400/600/700.
 
 ## 4. Keys — required; setup does not finish without all four
 
 Run `node check.mjs <id>`. It verifies brand.json, fonts, the four keys and that each works live
 (Cloudflare, Telegram `getMe`, and a short "insta-studio connected: <brand>" message to the brand's
-chat). If it reports a brand.json or font problem, fix it (step 3) and rerun.
+chat). If it reports a brand.json or font problem, fix it (step 3) and rerun. A "has no <w> weight" font
+problem means that font can never pass: choose a different font with the required weights.
 
 If `.env` does not exist yet (check with `test -f .env && echo yes || echo no`), create it from the
 template: `cp .env.example .env` (empty values, safe to run).
@@ -185,11 +188,12 @@ cached, so reruns are fast. To also get a new picture matching a changed `imageS
 ## 7. Commit
 
 ```bash
-git add brands/<id>/brand.json brands/<id>/brief.md
-git add brands/<id>/history.json brands/<id>/stats.json brands/<id>/stats.mjs brands/<id>/<logo file>   # only those that exist
+git add brands/<id>/   # out/ is gitignored
+node --test test/secrets.test.mjs
 git commit -m "brand: <id> setup"   # "brand: <id> update" when editing
 ```
 
-Never add `brands/<id>/out/` or `.env` (both gitignored; never force-add). If the owner's font install
+If the secrets test fails, run `git reset`, tell the owner which pattern failed (the test names the
+pattern, never the value) and stop: do not commit. Never add `brands/<id>/out/` or `.env` (both gitignored; never force-add). If the owner's font install
 changed `package.json`/`package-lock.json`, commit those too. Then tell the owner the brand is ready:
 `/insta <id>` produces a week of posts (optionally `/insta <id> <steer>`).
