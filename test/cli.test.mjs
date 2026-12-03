@@ -90,3 +90,13 @@ test('INSTA_ROOT is read at call time by loadBrand', () => {
   process.env.INSTA_ROOT = root;
   try { assert.equal(loadBrand('a').name, 'Brand a'); } finally { delete process.env.INSTA_ROOT; }
 });
+
+test('check.mjs: unknown brand is reported and exits 1; no arguments prints usage', () => {
+  const root = makeRoot();
+  const r = run('check.mjs', ['nope'], root);
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /✗ unknown brand "nope" \(brands\/: a, b\)/);
+  const u = run('check.mjs', [], root);
+  assert.equal(u.status, 1);
+  assert.match(u.stderr, /Usage: node check\.mjs <brand>/);
+});
