@@ -1,0 +1,25 @@
+{
+  "id": "acme",
+  "name": "Acme",
+  "website": "https://example.com",
+  "language": "es-ES",
+  "locale": "Sevilla, Spain",
+  "wordmark": "Acme",
+  "colors": {
+    "primary": "#1f2d56",
+    "primaryDeep": "#16203f",
+    "background": "#f4f6f9",
+    "muted": "#e6e9ef",
+    "accent": "#4c7c8c",
+    "accentSoft": "#eef7f9",
+    "onPrimary": "#ffffff"
+  },
+  "fonts": { "heading": "Sora", "body": "Inter" },
+  "audiences": [
+    { "id": "clientes", "count": 3, "goal": "find a tradesperson", "cta": "Encuentra tu profesional en example.com", "requiresSupply": true },
+    { "id": "profesionales", "count": 2, "goal": "join the platform", "cta": "Únete gratis en example.com" }
+  ],
+  "categories": ["Pintura", "Fontanería"],
+  "forbidden": [ { "pattern": "siempre\\s*gratis", "flags": "i", "reason": "no free-forever claims" } ],
+  "imageStyle": "photographic, realistic tradespeople at work in Sevilla, natural light"
+}
